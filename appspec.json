@@ -1,13 +1,17 @@
 {
-  "version": "1.1",
+  "version": "1.2",
   "settings": [
     {
       "id": "variab",
       "name": "Track Data Field",
-      "description": "The track data field by which you want to filter your tracks. Choose from several common fields, or use 'Other' to filter by another field in the data set. If you select 'Other', please provide the field name below. The track data is populated from your data sets' reference data and study details in Movebank, so optimally use this App after a Movebank Location App. If your results include less data than expected, this can be because the fields are not populated in your data set. To see what fields are available in your track data, view the cargo agent or the file output of the Movebank Location App. For a list of all potential track data fields, please refer to the Movebank Attribute Dictionary (https://www.movebank.org/cms/movebank-content/movebank-attribute-dictionary).",
-      "defaultValue": "individual_local_identifier",
+      "description": "The track data field by which you want to select tracks. 'Track ID' uses the track identifier of your data set, whatever its name (e.g. 'individual_local_identifier' or 'individual_name_deployment_id'); use it to keep or drop single tracks. You can also choose from several common fields, or use 'Other' to filter by another field of your track data (enter its name below). The track data is populated from your data set's reference data and study details in Movebank, so optimally use this App after a Movebank Location App. To see which fields are available, view the Track Attributes in the Output Details of the previous App. For a list of all potential track data fields, please refer to the Movebank Attribute Dictionary (https://www.movebank.org/cms/movebank-content/movebank-attribute-dictionary).",
+      "defaultValue": "track_id",
       "type": "DROPDOWN",
       "options": [
+        {
+          "value": "track_id",
+          "displayText": "Track ID"
+        },
         {
           "value": "individual_local_identifier",
           "displayText": "Animal ID"
@@ -22,11 +26,11 @@
         },
         {
           "value": "group_id",
-          "displayText": "Animal group ID (e.g., herd, pack, nest, family group)."
+          "displayText": "Animal group ID (e.g., herd, pack, nest, family group)"
         },
         {
           "value": "study_site",
-          "displayText": "Study site location (e.g, deployment site, study site, or colony name.)"
+          "displayText": "Study site location (e.g., deployment site, study site, or colony name)"
         },
         {
           "value": "manufacturer_name",
@@ -45,34 +49,21 @@
     {
       "id": "other",
       "name": "Other: ",
-      "description": "The name of the track data field on which you want to filter. Make sure the name you provide is an exact match to the field in your data set. For example, if the field you want to filter on is 'capture_location', entering 'capturelocation' will lead to an error.",
+      "description": "Only used if 'Track Data Field' is 'Other': the name of the track data field to filter by, e.g. 'capture_location'. Small differences in upper/lower case or separators (e.g. 'Deploy.On.Timestamp' for 'deploy_on_timestamp') are corrected, with a warning in the logs.",
       "defaultValue": null,
       "type": "STRING"
     },
     {
-      "id": "time",
-      "name": "Time field?",
-      "description": "Please selet 'Yes' if your Track Data Field is of type timestamp.",
-      "defaultValue": false,
-      "type": "RADIOBUTTONS",
-      "options": [
-        {
-          "value": true,
-          "displayText": "Yes"
-        },
-        {
-          "value": false,
-          "displayText": "No"
-        }
-      ]
-    },
-    {
       "id": "rel",
       "name": "Filter Relation",
-      "description": "Choose how you want to filter by track data field you selected.",
-      "defaultValue": "==",
+      "description": "How the track data field is compared with the Filter Value. The type of the field (text, number or timestamp) is detected automatically. '>', '>=', '<' and '<=' work only for numbers and timestamps; 'contains' works only for text. Tracks without a value (NA) never meet the condition.",
+      "defaultValue": "%in%",
       "type": "DROPDOWN",
       "options": [
+        {
+          "value": "%in%",
+          "displayText": "is one of these values (comma-separated, e.g. track IDs or sex m,f)"
+        },
         {
           "value": "==",
           "displayText": "= (equals)"
@@ -82,40 +73,58 @@
           "displayText": "> (is greater than)"
         },
         {
+          "value": ">=",
+          "displayText": ">= (is greater than or equal to)"
+        },
+        {
           "value": "<",
           "displayText": "< (is less than)"
         },
         {
-          "value": "%in%",
-          "displayText": "in (e.g., field sex in m,f)"
+          "value": "<=",
+          "displayText": "<= (is less than or equal to)"
         },
         {
           "value": "contains",
-          "displayText": "contains (e.g., field nickname contains 'harris')"
+          "displayText": "contains this text (not case-sensitive, comma-separated for several texts)"
         }
       ]
     },
     {
       "id": "valu",
       "name": "Filter Value",
-      "description": "Insert the value(s) for the selected track data field to retain in your data set. If you selected relation 'in' above, insert comma-separated values here (e.g., m,f). If you selected relation 'contains' above, you can filter for one value (e.g., harris) or multiple values using a comma-separated list (e.g, harris,gene). If you enter a timestamp, please ensure it is in UTC and follows the format ‘YYYY-mm-dd HH:MM:SS’ (e.g., 1992-10-24 or 1992-10-24 10:23:14).",
+      "description": "The value(s) to compare the track data field with. For 'is one of' and 'contains', enter several values separated by commas (e.g. 'X742,X746'); spaces around the commas are ignored. Text must match exactly, including upper/lower case (except for 'contains'). Numbers are read in the unit of the field. Timestamps must be in UTC in the format 'YYYY-mm-dd HH:MM:SS' or 'YYYY-mm-dd' (e.g. 1992-10-24 or 1992-10-24 10:23:14). The logs list the values present in your data.",
       "defaultValue": null,
       "type": "STRING"
+    },
+    {
+      "id": "action",
+      "name": "Keep or drop",
+      "description": "Whether the tracks that meet the condition are kept (all other tracks are removed) or dropped (all other tracks are kept).",
+      "defaultValue": "keep",
+      "type": "RADIOBUTTONS",
+      "options": [
+        {
+          "value": "keep",
+          "displayText": "Keep these tracks"
+        },
+        {
+          "value": "drop",
+          "displayText": "Drop these tracks"
+        }
+      ]
     }
   ],
   "dependencies": {
     "R": [
       {
-        "name": "lubridate"
-      },
-      {
         "name": "move2"
       },
       {
-        "name": "stringr"
+        "name": "units"
       },
       {
-        "name": "rapportools"
+        "name": "bit64"
       }
     ]
   },
@@ -125,6 +134,11 @@
   "language": "eng",
   "keywords": [
     "filter",
+    "select",
+    "keep",
+    "drop",
+    "remove tracks",
+    "track ID",
     "track data",
     "track attribute",
     "individual data",
@@ -156,6 +170,18 @@
         "creator"
       ],
       "orcid": "0000-0003-0193-1563",
+      "affiliation": "Max-Planck-Institute of Animal Behavior",
+      "affiliationRor": "https://ror.org/026stee22"
+    },
+    {
+      "firstName": "Nafiseh",
+      "middleInitials": null,
+      "lastName": "Tavakol",
+      "email": "ntavakol@ab.mpg.de",
+      "roles": [
+        "contributor"
+      ],
+      "orcid": "0000-0003-3674-4784",
       "affiliation": "Max-Planck-Institute of Animal Behavior",
       "affiliationRor": "https://ror.org/026stee22"
     }

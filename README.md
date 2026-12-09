@@ -1,43 +1,70 @@
 # Filter by Track Data
+
 MoveApps
 
 Github repository: *https://github.com/smthfrmn/filter-by-track-data*
 
 ## Description
-This app allows users to filter their data set by a given field in your track data. Track data are the attributes of the track (e.g., sex of animal, deployment ID, animal group ID), but not the location (i.e., event attributes) data themselves. If you're curious about the distinction between track and event attributes, you can read more about it in the move2 documentation here: https://cran.r-project.org/web/packages/move2/vignettes/programming_move2_object.html. In Movebank terminology, this track attribute data is a combination of reference data (i.e., animals, deployments, and tags) and study data. Take a look at the Movebank documentation to understand what fields may -- depending on whether they are populated -- be available in the user's track data on MoveApps: https://www.movebank.org/cms/movebank-content/movebank-attribute-dictionary. 
+Keeps or drops whole tracks based on their track data, for example single tracks by their track ID, all females, or all tracks of a given herd or tag manufacturer.
 
 ## Documentation
-This App filters the input data given user-defined filter settings. For example, one can retain female tracks, tracks from a given herd, or tracks deployed after a given timestamp. In the settings, we provide some default track data fields that users may want to filter by, but any populated track data field can be filtered by, by selecting 'Other' in the Track Data Field dropdown menu. Note: when using 'Other', the 'Other' field must be present in the track data. 
+Often entire studies are downloaded, and only at some point of the analysis it becomes clear that a few tracks should be dropped, or that only a few tracks should be kept. This App lets you select one or more tracks and either keep them (all other tracks are removed) or drop them (all other tracks are kept).
 
-### Input data
-move2 in Movebank format
+Tracks are selected by a condition on one field of the track data. Track data are the attributes of a whole track (e.g. track ID, sex of the animal, animal group ID, deployment ID), not of the single locations (event attributes). You can read more about the distinction in the [move2 documentation](https://cran.r-project.org/web/packages/move2/vignettes/programming_move2_object.html). In Movebank terminology, the track data are a combination of reference data (animals, deployments and tags) and study data; see the [Movebank Attribute Dictionary](https://www.movebank.org/cms/movebank-content/movebank-attribute-dictionary) for the fields that may be available, depending on whether they are populated in your study.
 
-### Output data
-move2 in Movebank format
+The most common use is to select tracks by their **Track ID**: choose `Track ID`, the relation `is one of these values`, enter the IDs separated by commas, and choose whether to keep or drop them. Before filtering, the App lists all values of the selected field in the logs, so you can copy the exact track IDs from there.
+
+The type of the selected field (text, number or timestamp) is detected automatically. The locations of the remaining tracks are not changed.
+
+### Application scope
+#### Generality of App usability
+This App was developed for any taxonomic group and any kind of tracking data.
+
+#### Required data properties
+The field to filter by must be present in the track data. For fields other than the track ID, use the App after a Movebank Location App, so that the track data are populated from Movebank.
+
+### Input type
+`move2::move2_loc`
+
+### Output type
+`move2::move2_loc`
 
 ### Artefacts
-none
+`track_selection.csv`: one row per input track, with the track ID, its value of the selected field, its number of locations and whether it was `kept` or `dropped`.
 
 ### Settings
-**Track Data Field (`variab`):** The track data field by which a user wants to filter. There are some defaults provided, but the user can also select 'Other' in order to enter their preferred field to filter by.
+**Track Data Field (`variab`):** the field by which tracks are selected. `Track ID` (default) uses the track identifier of the data set, whatever its name (e.g. `individual_local_identifier` or `individual_name_deployment_id`). Some common fields are provided (animal ID, nickname, sex, group ID, study site, tag manufacturer, manipulation type); select `Other` to use any other track data field.
 
-**Other (`other`):** Name of the required individual parameter, if for `variab` 'other' has been selected. The 'Other' field must exist in the track data, app will log error and return a null result if the field is not present in the track data.
+**Other (`other`):** the name of the track data field, if `Other` was selected above. Default: empty.
 
-**Filter Relation (`rel`):** By this parameter the relation in the required filter has to be selected. The possible values differ by parameter data type.
+**Filter Relation (`rel`):** how the field is compared with the Filter Value. Default: `is one of these values`.
+- `is one of these values`: the value is one of the comma-separated values.
+- `=`: the value equals the Filter Value.
+- `>`, `>=`, `<`, `<=`: numbers and timestamps only.
+- `contains this text`: the value contains the text, not case-sensitive; several texts can be given separated by commas (text only).
 
-**Filter Value (`valu`):** Value of the relation that the filtered part of the data set has to fulfill. In case of `rel` = 'is one of the following' commas have to be used to separate the possible values. In case of a timestamp parameter, please use the timestamp format with year, month, day, hour, minute and second as in the example: '2021-06-23 09:34:00'."
+**Filter Value (`valu`):** the value or comma-separated values to compare with. Spaces around the commas are ignored. Text must match exactly, including upper/lower case (except for `contains`). Numbers are read in the unit of the field. Timestamps must be in UTC in the format `YYYY-mm-dd HH:MM:SS` or `YYYY-mm-dd`. Default: empty.
 
-**Time field? (`time`):** Boolean indicating whether or not the filter field is a timestamp.  
+**Keep or drop (`action`):** `Keep these tracks` keeps the tracks that meet the condition and removes all others; `Drop these tracks` removes the tracks that meet the condition and keeps all others. Default: `Keep these tracks`.
 
-### Null or error handling:
-**Setting `variab`:** If this value is null or an empty string, an error will be logged and a null result will be returned.
+### Changes in output data
+Tracks are removed from the data, together with their track data. The remaining tracks and their locations are not changed.
 
-**Setting `other`:** If `variab` is 'other' and this value is null or an empty string, an error will be logged and a null result will be returned.
+### Most common errors
+A track ID or value that is written slightly differently than in the data (e.g. different upper/lower case). The App warns in the logs about every entered value that does not occur in the data; copy the values from the list in the logs.
 
-**Setting `rel`:** If none of the relation options are selected, an error will be logged and a null result will be returned. Keep in mind that when using ">" or "<" for character/factor data types, R will filter based on alphabetical order and that results may be unexpected.
+### Null or error handling
+**Setting `Track Data Field` / `Other`:** if the field is not in the track data, the App stops with an error. Small spelling differences in `Other` (upper/lower case, spaces, dots or hyphens) are corrected with a warning; otherwise similar field names are suggested ("Did you mean ...?"). Location fields (e.g. `capture_location`) cannot be used.
 
-**Setting `valu`:** If this value is null or an empty string, an error will be logged and a null result will be returned. The data type of the entered value has to fit with the selected variable.
+**Other settings:** the App stops with an error if a required setting is empty, if a value does not fit the field type (e.g. text for a numeric field, or a wrongly formatted timestamp), or if the relation does not fit the field type (e.g. `>` on text, `contains` on numbers).
 
-**Setting `time`:** If the selected variable is a timestamp and it was not indicated here, the variable will be treated as a string of text and possibly not handled correctly, leading to errors. Similarly if your variable is not a timestamp and it is indicated here. Default is 'false'.
+**Tracks without a value (NA)** for the selected field never meet the condition: they are removed with `Keep these tracks` and kept with `Drop these tracks`. The logs report how many such tracks there are.
 
-**Data:** If none of the tracks in the data set fulfill the filter settings, a warning is given and an empty data set is returned.
+**Data:** if no track is left after filtering, a warning is given and NULL is returned. If all tracks are kept, a warning is given and the data are returned unchanged. If the input data contain no locations, NULL is returned.
+
+### Changes from earlier versions
+- New setting `Keep or drop`, so tracks can also be dropped.
+- New default field `Track ID`, and new relations `>=` and `<=`; `contains` is no longer case-sensitive.
+- The setting `Time field?` was removed: timestamps are detected automatically.
+- Values are compared literally, so values containing quotes, dots or brackets work as expected.
+- Errors in the settings now stop the App with a message, instead of returning NULL.
