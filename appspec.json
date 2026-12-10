@@ -4,7 +4,7 @@
     {
       "id": "variab",
       "name": "Track Data Field",
-      "description": "The track data field by which you want to select tracks. 'Track ID' uses the track identifier of your data set, whatever its name (e.g. 'individual_local_identifier' or 'individual_name_deployment_id'); use it to keep or drop single tracks. You can also choose from several common fields, or use 'Other' to filter by another field of your track data (enter its name below). The track data is populated from your data set's reference data and study details in Movebank, so optimally use this App after a Movebank Location App. To see which fields are available, view the Track Attributes in the Output Details of the previous App. For a list of all potential track data fields, please refer to the Movebank Attribute Dictionary (https://www.movebank.org/cms/movebank-content/movebank-attribute-dictionary).",
+      "description": "Field used to select tracks. Use 'Track ID' to keep or drop single tracks, or 'Other' for any field of your track data (see the Track Attributes in the Output Details of the previous App).",
       "defaultValue": "track_id",
       "type": "DROPDOWN",
       "options": [
@@ -26,11 +26,11 @@
         },
         {
           "value": "group_id",
-          "displayText": "Animal group ID (e.g., herd, pack, nest, family group)"
+          "displayText": "Animal group ID"
         },
         {
           "value": "study_site",
-          "displayText": "Study site location (e.g., deployment site, study site, or colony name)"
+          "displayText": "Study site"
         },
         {
           "value": "manufacturer_name",
@@ -49,20 +49,20 @@
     {
       "id": "other",
       "name": "Other: ",
-      "description": "Only used if 'Track Data Field' is 'Other': the name of the track data field to filter by, e.g. 'capture_location'. Small differences in upper/lower case or separators (e.g. 'Deploy.On.Timestamp' for 'deploy_on_timestamp') are corrected, with a warning in the logs.",
+      "description": "Only for 'Other': name of the track data field, e.g. 'deploy_on_timestamp'.",
       "defaultValue": null,
       "type": "STRING"
     },
     {
       "id": "rel",
       "name": "Filter Relation",
-      "description": "How the track data field is compared with the Filter Value. The type of the field (text, number or timestamp) is detected automatically. '>', '>=', '<' and '<=' work only for numbers and timestamps; 'contains' works only for text. Tracks without a value (NA) never meet the condition.",
+      "description": "How the field is compared with the Filter Value. '>', '>=', '<', '<=' only for numbers and timestamps; 'contains' only for text.",
       "defaultValue": "%in%",
       "type": "DROPDOWN",
       "options": [
         {
           "value": "%in%",
-          "displayText": "is one of these values (comma-separated, e.g. track IDs or sex m,f)"
+          "displayText": "is one of (comma-separated)"
         },
         {
           "value": "==",
@@ -86,21 +86,21 @@
         },
         {
           "value": "contains",
-          "displayText": "contains this text (not case-sensitive, comma-separated for several texts)"
+          "displayText": "contains (not case-sensitive)"
         }
       ]
     },
     {
       "id": "valu",
       "name": "Filter Value",
-      "description": "The value(s) to compare the track data field with. For 'is one of' and 'contains', enter several values separated by commas (e.g. 'X742,X746'); spaces around the commas are ignored. Text must match exactly, including upper/lower case (except for 'contains'). Numbers are read in the unit of the field. Timestamps must be in UTC in the format 'YYYY-mm-dd HH:MM:SS' or 'YYYY-mm-dd' (e.g. 1992-10-24 or 1992-10-24 10:23:14). The logs list the values present in your data.",
+      "description": "Value(s) to compare with, comma-separated for several (e.g. 'X742,X746'). Text must match exactly. Timestamps in UTC as 'YYYY-mm-dd HH:MM:SS'. The logs list the values in your data.",
       "defaultValue": null,
       "type": "STRING"
     },
     {
       "id": "action",
       "name": "Keep or drop",
-      "description": "Whether the tracks that meet the condition are kept (all other tracks are removed) or dropped (all other tracks are kept).",
+      "description": "Keep or drop the tracks that meet the condition.",
       "defaultValue": "keep",
       "type": "RADIOBUTTONS",
       "options": [

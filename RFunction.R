@@ -148,11 +148,32 @@ find_matching_tracks <- function(x, kind, rel, valu) {
 # Name written the same way apart from case and separators (space, dot, hyphen, underscore)
 normalise_name <- function(txt) gsub("[ ._-]+", "_", tolower(trimws(txt)))
 
+# Track attributes that can be used for filtering: no location columns and not all NA
+usable_attributes <- function(track_data) {
+  ok <- vapply(track_data, function(x) attribute_kind(x) != "unsupported" && !all(is.na(x)), logical(1))
+  names(track_data)[ok]
+}
+
+# "name (value1, value2, value3, ...)" for each attribute, to show what the fields contain
+describe_attributes <- function(track_data, attr_names, n_examples = 3, max_chars = 30) {
+  vapply(attr_names, function(a) {
+    x <- track_data[[a]]
+    kind <- attribute_kind(x)
+    vals <- unique(value_as_text(comparable(x[!is.na(x)], kind), kind))
+    if (kind == "time") vals <- sub(" 00:00:00$", "", vals)
+    shown <- utils::head(vals, n_examples)
+    shown <- ifelse(nchar(shown) > max_chars, paste0(substr(shown, 1, max_chars - 3), "..."), shown)
+    paste0(a, " (", paste(shown, collapse = ", "), if (length(vals) > n_examples) ", ..." else "", ")")
+  }, character(1), USE.NAMES = FALSE)
+}
+
 # Find the track attribute meant by the user.
 # 1. exact name -> use it
 # 2. exactly one attribute that differs only in case or separators -> use it and warn
-# 3. otherwise stop, suggesting the most similar attribute names
-match_attribute <- function(name, track_attributes) {
+# 3. otherwise stop, suggesting the most similar usable attributes with example values;
+#    if none is similar, list all usable attributes with example values
+match_attribute <- function(name, track_data) {
+  track_attributes <- names(track_data)
   if (name %in% track_attributes) return(name)
 
   same <- track_attributes[normalise_name(track_attributes) == normalise_name(name)]
@@ -163,23 +184,24 @@ match_attribute <- function(name, track_attributes) {
     return(same)
   }
 
-  norm_attrs <- normalise_name(track_attributes)
+  usable <- usable_attributes(track_data)
+  norm_attrs <- normalise_name(usable)
   norm_name <- normalise_name(name)
   dist <- as.vector(utils::adist(norm_name, norm_attrs))
-  close <- track_attributes[dist <= max(2, ceiling(nchar(norm_name) / 3))]
-  close <- close[order(dist[match(close, track_attributes)])]
-  containing <- if (nchar(norm_name) >= 3) {
-    track_attributes[grepl(norm_name, norm_attrs, fixed = TRUE)]
-  } else {
-    character(0)
-  }
-  suggestions <- utils::head(unique(c(same, close, containing)), 3)
+  close <- usable[dist <= max(2, ceiling(nchar(norm_name) / 3))]
+  close <- close[order(dist[match(close, usable)])]
+  containing <- if (nchar(norm_name) >= 3) usable[grepl(norm_name, norm_attrs, fixed = TRUE)] else character(0)
+  suggestions <- utils::head(unique(c(intersect(same, usable), close, containing)), 3)
 
-  hint <- if (length(suggestions) > 0) {
-    paste0("Did you mean: '", paste(suggestions, collapse = "', '"), "'?")
+  hint <- if (length(same) > 1) {
+    paste0("Several track attributes have this name, written differently: '",
+           paste(same, collapse = "', '"), "'. Please enter the exact name under 'Other'.")
+  } else if (length(suggestions) > 0) {
+    paste0("Did you mean: ", paste(describe_attributes(track_data, suggestions), collapse = "; "), "?")
   } else {
-    paste0("No similar attribute was found. Available track attributes: ",
-           paste(track_attributes, collapse = ", "))
+    # the names of all usable attributes are already in the log (start of rFunction)
+    paste0("No similar attribute was found. See the list of track attributes available ",
+           "for filtering in the log above, and enter one of them under 'Other'.")
   }
   stop(paste0("The field '", name, "' is not a track attribute of the input data ",
               "(it may not be populated in this data set). ", hint), call. = FALSE)
@@ -255,7 +277,9 @@ rFunction <- function(data, variab = "track_id", other = NULL, rel = "%in%", val
 
   track_data <- mt_track_data(data)
   id_col <- mt_track_id_column(data)
-  track_attributes <- names(track_data)
+  usable <- usable_attributes(track_data)
+  logger.info(paste0("Track attributes available for filtering (", length(usable), "): ",
+                     paste(usable, collapse = ", "), "."))
 
   variab <- trimws(as.character(variab))
   if (variab == "track_id") {
@@ -266,9 +290,9 @@ rFunction <- function(data, variab = "track_id", other = NULL, rel = "%in%", val
       stop("You selected 'Other' as Track Data Field, please enter the name of the field (setting 'Other').",
            call. = FALSE)
     }
-    attr_name <- match_attribute(trimws(as.character(other)), track_attributes)
+    attr_name <- match_attribute(trimws(as.character(other)), track_data)
   } else {
-    attr_name <- match_attribute(variab, track_attributes)
+    attr_name <- match_attribute(variab, track_data)
   }
 
   x <- track_data[[attr_name]]

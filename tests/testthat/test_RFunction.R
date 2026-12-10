@@ -172,3 +172,29 @@ test_that("errors for relation not fitting the field type", {
   expect_error(rFunction(data = test_data, variab = "other", other = "capture_location",
                          rel = "==", valu = "1"), "cannot filter by")
 })
+
+test_that("suggestions show example values", {
+  expect_error(rFunction(data = test_data, variab = "other", other = "sexx", rel = "==", valu = "f"),
+               "Did you mean: sex \\(f, m\\)")
+})
+
+test_that("without similar names, usable attributes are listed; location and empty columns are left out", {
+  d <- mutate_track_data(test_data, empty_field = NA_character_)
+  err <- tryCatch(rFunction(data = d, variab = "other", other = "zzzzzzzzzz", rel = "==", valu = "1"),
+                  error = conditionMessage)
+  expect_match(err, "No similar attribute was found. See the list")
+  expect_lt(nchar(err), 500)   # short enough not to be cut off by R
+
+  td <- mt_track_data(d)
+  usable <- usable_attributes(td)
+  expect_false("capture_location" %in% usable)
+  expect_false("empty_field" %in% usable)
+  listed <- describe_attributes(td, usable)
+  expect_true("deploy_off_timestamp (1995-06-21, 1998-04-28, 1999-05-20, ...)" %in% listed)
+})
+
+test_that("several attributes with the same name written differently: stop and list them", {
+  d <- mutate_track_data(test_data, Sex = sex, SEX = sex)
+  expect_error(rFunction(data = d, variab = "other", other = "sEx", rel = "==", valu = "f"),
+               "Several track attributes have this name")
+})
