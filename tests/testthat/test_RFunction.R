@@ -54,8 +54,11 @@ test_that("artefact lists every track as kept or dropped", {
   sel <- read.csv(appArtifactPath("track_selection.csv"))
   expect_equal(nrow(sel), 5)
   expect_equal(sel$result[sel$track_id == ids[4]], "dropped")
+  expect_true(all(sel$attribute_type == "track"))
+  expect_true(all(sel$action == "drop"))
+  expect_true("value" %in% names(sel))
   expect_equal(sum(sel$result == "kept"), 4)
-  expect_equal(sum(sel$n_locations), 3169)
+  expect_equal(sum(sel$locations_before), 3169)
 })
 
 
@@ -147,7 +150,7 @@ test_that("empty input returns NULL", {
 })
 
 test_that("errors for missing settings", {
-  expect_error(rFunction(data = test_data, variab = " ", rel = "%in%", valu = "a"), "Track Data Field")
+  expect_error(rFunction(data = test_data, variab = " ", rel = "%in%", valu = "a"), "Attribute")
   expect_error(rFunction(data = test_data, variab = "sex", rel = NULL, valu = "f"), "Filter Relation")
   expect_error(rFunction(data = test_data, variab = "sex", rel = "%in%", valu = " "), "Filter Value")
   expect_error(rFunction(data = test_data, variab = "other", other = NULL, rel = "%in%", valu = "f"), "Other")
@@ -158,7 +161,7 @@ test_that("errors for unknown field, with suggestions", {
   expect_error(rFunction(data = test_data, variab = "other", other = "tag_idd", rel = "==", valu = "1"),
                "Did you mean")
   expect_error(rFunction(data = test_data, variab = "group_id", rel = "==", valu = "1"),
-               "not a track attribute")
+               "is not in the input data")
 })
 
 test_that("errors for relation not fitting the field type", {
@@ -196,5 +199,118 @@ test_that("without similar names, usable attributes are listed; location and emp
 test_that("several attributes with the same name written differently: stop and list them", {
   d <- mutate_track_data(test_data, Sex = sex, SEX = sex)
   expect_error(rFunction(data = d, variab = "other", other = "sEx", rel = "==", valu = "f"),
-               "Several track attributes have this name")
+               "Several attributes have the name")
+})
+
+
+## --- event attributes -----------------------------------------------------
+
+# input4: 3 geese, GPS, gps_satellite_count [count], ground_speed [m/s], heading with NA
+geese <- test_data_raw <- readRDS(test_path("..", "..", "data", "raw", "input4_move2loc_LatLon.rds"))
+sats <- as.numeric(geese$gps_satellite_count)
+geese_ids <- as.character(mt_track_id(geese))
+
+test_that("keep locations by a numeric event attribute with units", {
+  actual <- rFunction(data = geese, variab = "gps_satellite_count", rel = ">=", valu = "8")
+  expect_equal(nrow(actual), sum(sats >= 8))
+  expect_true(all(as.numeric(actual$gps_satellite_count) >= 8))
+  expect_equal(nrow(mt_track_data(actual)), length(unique(mt_track_id(actual))))
+})
+
+test_that("drop locations by a numeric event attribute", {
+  actual <- rFunction(data = geese, variab = "gps_satellite_count", rel = "<", valu = "5", action = "drop")
+  expect_equal(nrow(actual), sum(!(sats < 5)))
+  expect_true(all(as.numeric(actual$gps_satellite_count) >= 5))
+})
+
+test_that("ground speed is read in m/s", {
+  actual <- rFunction(data = geese, variab = "ground_speed", rel = "<=", valu = "1")
+  expect_equal(nrow(actual), sum(as.numeric(geese$ground_speed) <= 1))
+})
+
+test_that("NA locations never meet the condition: removed with keep, kept with drop", {
+  h <- as.numeric(geese$heading)
+  expect_equal(nrow(rFunction(data = geese, variab = "heading", rel = ">", valu = "2")),
+               sum(h > 2, na.rm = TRUE))
+  expect_equal(nrow(rFunction(data = geese, variab = "heading", rel = ">", valu = "2", action = "drop")),
+               sum(!(h > 2) | is.na(h)))
+})
+
+test_that("timestamp is found automatically and filters locations", {
+  actual <- rFunction(data = geese, variab = "timestamp", rel = "<", valu = "2014-01-01")
+  expect_equal(nrow(actual), sum(mt_time(geese) < as.POSIXct("2014-01-01", tz = "UTC")))
+})
+
+test_that("text event attribute (argos_lc) with 'is one of'", {
+  lc <- as.character(test_data$argos_lc)
+  actual <- rFunction(data = test_data, variab = "argos_lc", rel = "%in%", valu = "1, 2,3")
+  expect_equal(nrow(actual), sum(lc %in% c("1", "2", "3")))
+})
+
+test_that("artefact shows locations before and after for event filtering", {
+  rFunction(data = geese, variab = "gps_satellite_count", rel = ">=", valu = "8")
+  sel <- read.csv(appArtifactPath("track_selection.csv"))
+  expect_equal(names(sel), c("track_id", "attribute", "attribute_type", "condition", "action",
+                             "locations_before", "locations_after", "result"))
+  expect_true(all(sel$attribute == "gps_satellite_count"))
+  expect_true(all(sel$attribute_type == "event"))
+  expect_true(all(sel$condition == "gps_satellite_count >= 8"))
+  expect_true(all(sel$action == "keep"))
+  expect_equal(sum(sel$locations_before), nrow(geese))
+  expect_equal(sum(sel$locations_after), sum(sats >= 8))
+  expect_true(all(sel$result %in% c("kept", "partly kept", "dropped")))
+})
+
+test_that("'Other event attribute' with spelling correction", {
+  actual <- rFunction(data = geese, variab = "other", other = "GPS.Satellite.Count", rel = ">=", valu = "8")
+  expect_equal(nrow(actual), sum(sats >= 8))
+})
+
+
+test_that("'Other' finds an event attribute automatically and filters locations", {
+  actual <- rFunction(data = geese, variab = "other", other = "ground_speed", rel = ">", valu = "10", action = "drop")
+  expect_equal(nrow(actual), sum(!(as.numeric(geese$ground_speed) > 10)))
+  sel <- read.csv(appArtifactPath("track_selection.csv"))
+  expect_true(all(sel$attribute_type == "event"))
+})
+
+test_that("'Other' finds a track attribute automatically and filters whole tracks", {
+  actual <- rFunction(data = test_data, variab = "other", other = "tag_id", rel = "==", valu = "1898887")
+  expect_equal(nrow(actual), 573)
+  sel <- read.csv(appArtifactPath("track_selection.csv"))
+  expect_true(all(sel$attribute_type == "track"))
+})
+
+test_that("an attribute in both track and event data is used as track attribute", {
+  rFunction(data = geese, variab = "other", other = "individual_local_identifier", rel = "==", valu = "X746")
+  sel <- read.csv(appArtifactPath("track_selection.csv"))
+  expect_true(all(sel$attribute_type == "track"))
+})
+
+test_that("event filtering removes tracks without locations left, with their track data", {
+  g <- geese
+  g$flag <- ifelse(as.character(mt_track_id(g)) == "X746", "a", "b")
+  actual <- rFunction(data = g, variab = "other", other = "flag", rel = "==", valu = "a")
+  expect_equal(unique(as.character(mt_track_id(actual))), "X746")
+  expect_equal(nrow(mt_track_data(actual)), 1)
+  sel <- read.csv(appArtifactPath("track_selection.csv"))
+  expect_true(all(sel$attribute_type == "event"))
+  expect_equal(sel$result[sel$track_id == "X746"], "kept")
+  expect_equal(sort(sel$result[sel$track_id != "X746"]), c("dropped", "dropped"))
+})
+
+test_that("a predefined track entry that only exists as event attribute filters locations", {
+  g <- geese
+  g$nick_name <- ifelse(as.character(mt_track_id(g)) == "X742", "Hilde", NA)
+  actual <- rFunction(data = g, variab = "nick_name", rel = "==", valu = "Hilde")
+  expect_equal(unique(as.character(mt_track_id(actual))), "X742")
+})
+
+test_that("predefined attribute missing in the data gives an error", {
+  expect_error(rFunction(data = geese, variab = "argos_lc", rel = "==", valu = "1"), "is not in the input data")
+})
+
+test_that("suggestions come from track and event attributes", {
+  expect_error(rFunction(data = geese, variab = "other", other = "ground_sped", rel = ">", valu = "1"),
+               "Did you mean: ground_speed")
 })

@@ -3,60 +3,88 @@
   "settings": [
     {
       "id": "variab",
-      "name": "Track Data Field",
-      "description": "Field used to select tracks. Use 'Track ID' to keep or drop single tracks, or 'Other' for any field of your track data (see the Track Attributes in the Output Details of the previous App).",
+      "name": "Attribute",
+      "description": "Attribute used for filtering. 'Track:' attributes select whole tracks (e.g. 'Track ID' to keep or drop single tracks), 'Event:' attributes select single locations. Use 'Other' for any other attribute of your data (see the Output Details of the previous App).",
       "defaultValue": "track_id",
       "type": "DROPDOWN",
       "options": [
         {
           "value": "track_id",
-          "displayText": "Track ID"
+          "displayText": "Track: Track ID"
         },
         {
           "value": "individual_local_identifier",
-          "displayText": "Animal ID"
+          "displayText": "Track: Animal ID"
         },
         {
           "value": "nick_name",
-          "displayText": "Animal nickname"
+          "displayText": "Track: Animal nickname"
         },
         {
           "value": "sex",
-          "displayText": "Animal sex"
+          "displayText": "Track: Animal sex"
         },
         {
           "value": "group_id",
-          "displayText": "Animal group ID"
+          "displayText": "Track: Animal group ID"
         },
         {
           "value": "study_site",
-          "displayText": "Study site"
+          "displayText": "Track: Study site"
         },
         {
           "value": "manufacturer_name",
-          "displayText": "Tag manufacturer name"
+          "displayText": "Track: Tag manufacturer name"
         },
         {
           "value": "manipulation_type",
-          "displayText": "Manipulation type"
+          "displayText": "Track: Manipulation type"
+        },
+        {
+          "value": "timestamp",
+          "displayText": "Event: Timestamp"
+        },
+        {
+          "value": "argos_lc",
+          "displayText": "Event: Argos location class"
+        },
+        {
+          "value": "gps_satellite_count",
+          "displayText": "Event: GPS satellite count"
+        },
+        {
+          "value": "gps_dop",
+          "displayText": "Event: GPS DOP"
+        },
+        {
+          "value": "ground_speed",
+          "displayText": "Event: Ground speed"
+        },
+        {
+          "value": "heading",
+          "displayText": "Event: Heading"
+        },
+        {
+          "value": "height_above_ellipsoid",
+          "displayText": "Event: Height above ellipsoid"
         },
         {
           "value": "other",
-          "displayText": "Other (define below)"
+          "displayText": "Other (enter below)"
         }
       ]
     },
     {
       "id": "other",
       "name": "Other: ",
-      "description": "Only for 'Other': name of the track data field, e.g. 'deploy_on_timestamp'.",
+      "description": "Only for 'Other': name of the attribute, e.g. 'deploy_on_timestamp' (whole tracks) or 'eobs_temperature' (single locations).",
       "defaultValue": null,
       "type": "STRING"
     },
     {
       "id": "rel",
       "name": "Filter Relation",
-      "description": "How the field is compared with the Filter Value. '>', '>=', '<', '<=' only for numbers and timestamps; 'contains' only for text.",
+      "description": "How the attribute is compared with the Filter Value. '>', '>=', '<', '<=' only for numbers and timestamps; 'contains' only for text.",
       "defaultValue": "%in%",
       "type": "DROPDOWN",
       "options": [
@@ -100,17 +128,17 @@
     {
       "id": "action",
       "name": "Keep or drop",
-      "description": "Keep or drop the tracks that meet the condition.",
+      "description": "Keep or drop the tracks or locations that meet the condition. Tracks without locations left are removed.",
       "defaultValue": "keep",
       "type": "RADIOBUTTONS",
       "options": [
         {
           "value": "keep",
-          "displayText": "Keep these tracks"
+          "displayText": "Keep"
         },
         {
           "value": "drop",
-          "displayText": "Drop these tracks"
+          "displayText": "Drop"
         }
       ]
     }
@@ -141,6 +169,9 @@
     "track ID",
     "track data",
     "track attribute",
+    "event attribute",
+    "event data",
+    "locations",
     "individual data",
     "reference data",
     "Movebank"

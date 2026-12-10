@@ -1,4 +1,4 @@
-"track_id","value","n_locations","result"
-"Peaches.....DER.AN917..eobs.3916.","Peaches.....DER.AN917..eobs.3916.",23910,"kept"
-"Pjotre.....DER.AU003..eobs.3925.","Pjotre.....DER.AU003..eobs.3925.",35221,"kept"
-"Ronja.....DER.AU004..eobs.3926.","Ronja.....DER.AU004..eobs.3926.",39154,"kept"
+"track_id","attribute","attribute_type","condition","action","locations_before","locations_after","result"
+"X742","ground_speed","event","ground_speed > 10","drop",3265,3075,"partly kept"
+"X746","ground_speed","event","ground_speed > 10","drop",3010,2883,"partly kept"
+"X749","ground_speed","event","ground_speed > 10","drop",1495,1438,"partly kept"
