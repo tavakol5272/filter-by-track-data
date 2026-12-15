@@ -1,4 +1,0 @@
-"track_id","attribute","attribute_type","condition","action","locations_before","locations_after","result"
-"X742","ground_speed","event","ground_speed > 10","drop",3265,3075,"partly kept"
-"X746","ground_speed","event","ground_speed > 10","drop",3010,2883,"partly kept"
-"X749","ground_speed","event","ground_speed > 10","drop",1495,1438,"partly kept"

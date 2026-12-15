@@ -2,219 +2,65 @@
   "version": "1.2",
   "settings": [
     {
-      "id": "variab",
-      "name": "Attribute",
-      "description": "Attribute used for filtering. 'Track:' attributes select whole tracks (e.g. 'Track ID' to keep or drop single tracks), 'Event:' attributes select single locations. Use 'Other' for any other attribute of your data (see the Output Details of the previous App).",
-      "defaultValue": "track_id",
-      "type": "DROPDOWN",
-      "options": [
-        {
-          "value": "track_id",
-          "displayText": "Track: Track ID"
-        },
-        {
-          "value": "individual_local_identifier",
-          "displayText": "Track: Animal ID"
-        },
-        {
-          "value": "nick_name",
-          "displayText": "Track: Animal nickname"
-        },
-        {
-          "value": "sex",
-          "displayText": "Track: Animal sex"
-        },
-        {
-          "value": "group_id",
-          "displayText": "Track: Animal group ID"
-        },
-        {
-          "value": "study_site",
-          "displayText": "Track: Study site"
-        },
-        {
-          "value": "manufacturer_name",
-          "displayText": "Track: Tag manufacturer name"
-        },
-        {
-          "value": "manipulation_type",
-          "displayText": "Track: Manipulation type"
-        },
-        {
-          "value": "timestamp",
-          "displayText": "Event: Timestamp"
-        },
-        {
-          "value": "argos_lc",
-          "displayText": "Event: Argos location class"
-        },
-        {
-          "value": "gps_satellite_count",
-          "displayText": "Event: GPS satellite count"
-        },
-        {
-          "value": "gps_dop",
-          "displayText": "Event: GPS DOP"
-        },
-        {
-          "value": "ground_speed",
-          "displayText": "Event: Ground speed"
-        },
-        {
-          "value": "heading",
-          "displayText": "Event: Heading"
-        },
-        {
-          "value": "height_above_ellipsoid",
-          "displayText": "Event: Height above ellipsoid"
-        },
-        {
-          "value": "other",
-          "displayText": "Other (enter below)"
-        }
-      ]
-    },
-    {
-      "id": "other",
-      "name": "Other: ",
-      "description": "Only for 'Other': name of the attribute, e.g. 'deploy_on_timestamp' (whole tracks) or 'eobs_temperature' (single locations).",
-      "defaultValue": null,
-      "type": "STRING"
-    },
-    {
-      "id": "rel",
-      "name": "Filter Relation",
-      "description": "How the attribute is compared with the Filter Value. '>', '>=', '<', '<=' only for numbers and timestamps; 'contains' only for text.",
-      "defaultValue": "%in%",
-      "type": "DROPDOWN",
-      "options": [
-        {
-          "value": "%in%",
-          "displayText": "is one of (comma-separated)"
-        },
-        {
-          "value": "==",
-          "displayText": "= (equals)"
-        },
-        {
-          "value": ">",
-          "displayText": "> (is greater than)"
-        },
-        {
-          "value": ">=",
-          "displayText": ">= (is greater than or equal to)"
-        },
-        {
-          "value": "<",
-          "displayText": "< (is less than)"
-        },
-        {
-          "value": "<=",
-          "displayText": "<= (is less than or equal to)"
-        },
-        {
-          "value": "contains",
-          "displayText": "contains (not case-sensitive)"
-        }
-      ]
-    },
-    {
-      "id": "valu",
-      "name": "Filter Value",
-      "description": "Value(s) to compare with, comma-separated for several (e.g. 'X742,X746'). Text must match exactly. Timestamps in UTC as 'YYYY-mm-dd HH:MM:SS'. The logs list the values in your data.",
-      "defaultValue": null,
-      "type": "STRING"
-    },
-    {
-      "id": "action",
-      "name": "Keep or drop",
-      "description": "Keep or drop the tracks or locations that meet the condition. Tracks without locations left are removed.",
-      "defaultValue": "keep",
-      "type": "RADIOBUTTONS",
-      "options": [
-        {
-          "value": "keep",
-          "displayText": "Keep"
-        },
-        {
-          "value": "drop",
-          "displayText": "Drop"
-        }
-      ]
+      "id": "auxiliary-file-a",
+      "name": "Personalization",
+      "description": "You can personalize the app by providing a file",
+      "type": "USER_FILE"
     }
   ],
   "dependencies": {
     "R": [
       {
-        "name": "move2"
+        "name": "shiny"
       },
       {
-        "name": "units"
+        "name": "sf"
       },
       {
-        "name": "bit64"
+       "remotes": "install_git('https://gitlab.com/bartk/move2.git')"
       }
     ]
   },
+  "providedAppFiles": [
+    {
+      "settingId": "auxiliary-file-a",
+      "from": "data/auxiliary/user-files/provided-app-files/auxiliary-file-a/sample.txt"
+    }
+  ],
   "license": {
     "key": "MIT"
   },
   "language": "eng",
   "keywords": [
-    "filter",
-    "select",
-    "keep",
-    "drop",
-    "remove tracks",
-    "track ID",
-    "track data",
-    "track attribute",
-    "event attribute",
-    "event data",
-    "locations",
-    "individual data",
-    "reference data",
-    "Movebank"
+    "example",
+    "template"
   ],
   "people": [
     {
-      "firstName": "Smith",
+      "firstName": "Charles",
       "middleInitials": null,
-      "lastName": "Freeman",
-      "email": "smithifreeman@gmail.com",
+      "lastName": "Darwin",
+      "email": "creator@example.com",
       "roles": [
         "author",
         "creator"
       ],
-      "orcid": "0009-0008-0430-653X",
-      "affiliation": "University of Minnesota",
-      "affiliationRor": "https://ror.org/03grvy078"
-    },
+      "orcid": null,
+      "affiliation": null,
+      "affiliationRor": null
+    }
+  ],
+  "funding": [
     {
-      "firstName": "Andrea",
-      "middleInitials": null,
-      "lastName": "Kölzsch",
-      "email": "akoelzsch@ab.mpg.de",
-      "roles": [
-        "compiler",
-        "author",
-        "creator"
-      ],
-      "orcid": "0000-0003-0193-1563",
-      "affiliation": "Max-Planck-Institute of Animal Behavior",
-      "affiliationRor": "https://ror.org/026stee22"
-    },
+      "name": "funder name",
+      "comment": "grant for App"
+    }
+  ],
+  "references": [
     {
-      "firstName": "Nafiseh",
-      "middleInitials": null,
-      "lastName": "Tavakol",
-      "email": "ntavakol@ab.mpg.de",
-      "roles": [
-        "contributor"
-      ],
-      "orcid": "0000-0003-3674-4784",
-      "affiliation": "Max-Planck-Institute of Animal Behavior",
-      "affiliationRor": "https://ror.org/026stee22"
+      "type": "IsDescribedBy",
+      "note": "Darwin, C. 1900. The creation. Journal XY. 1-2",
+      "url": "https://anylink.xyz"
     }
   ]
 }
